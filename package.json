@@ -1,0 +1,93 @@
+{
+  "name": "react-native-fictional-map",
+  "version": "0.1.0",
+  "description": "Seeded, offline decorative maps drawn with native Android Canvas and iOS Core Graphics.",
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "react-native": "src/index.ts",
+  "source": "src/index.ts",
+  "files": [
+    "src",
+    "lib",
+    "android/src",
+    "android/build.gradle",
+    "ios",
+    "FictionalMap.podspec",
+    "react-native.config.js",
+    "README.md",
+    "LICENSE",
+    "VALIDATION.md",
+    "RELEASE.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && npm run test:generator",
+    "prepack": "npm run build",
+    "example:android": "npm run android --workspace fictional-map-example",
+    "example:ios": "npm run ios --workspace fictional-map-example",
+    "example:start": "npm run start --workspace fictional-map-example",
+    "preview": "npm run build && node scripts/preview.cjs",
+    "typecheck:example": "tsc -p example --noEmit",
+    "verify": "npm run build && npm run typecheck:example && npm run test:generator",
+    "prepublishOnly": "node scripts/check-release.cjs && npm run verify",
+    "test:generator": "node --test --test-isolation=none tests/*.test.cjs"
+  },
+  "workspaces": [
+    "example"
+  ],
+  "keywords": [
+    "react-native",
+    "android",
+    "ios",
+    "fabric",
+    "map",
+    "offline",
+    "procedural",
+    "decorative"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": "^22.13.0 || ^24.3.0 || >=26.0.0"
+  },
+  "peerDependencies": {
+    "react": ">=19.3.0 <20",
+    "react-native": ">=0.89.1 <0.90"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "react": "19.3.0",
+    "react-native": "0.89.1",
+    "typescript": "~5.9.3"
+  },
+  "codegenConfig": {
+    "name": "FictionalMapSpec",
+    "type": "components",
+    "jsSrcsDir": "src/specs",
+    "android": {
+      "javaPackageName": "com.fictionalmap"
+    },
+    "ios": {
+      "componentProvider": {
+        "RNFictionalMap": "RNFictionalMapView"
+      }
+    }
+  },
+  "author": {
+    "name": "Gabriel Alarcon",
+    "url": "https://github.com/Galarcon128"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Galarcon128/react-native-fictional-map.git"
+  },
+  "homepage": "https://github.com/Galarcon128/react-native-fictional-map#readme",
+  "bugs": {
+    "url": "https://github.com/Galarcon128/react-native-fictional-map/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

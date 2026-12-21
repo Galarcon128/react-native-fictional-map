@@ -1,0 +1,24 @@
+node_modules/
+lib/
+*.tgz
+.DS_Store
+android/.gradle/
+**/build/
+**/Pods/
+**/local.properties
+**/.cxx/
+example/ios/.xcode.env.local
+preview/
+
+# Local tools, credentials and generated native caches
+.agents/
+.codex/
+.aws/
+.npmrc
+.env
+.env.*
+!.env.example
+**/.kotlin/
+**/.gradle/
+**/vendor/bundle/
+**/DerivedData/

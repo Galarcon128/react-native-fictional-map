@@ -1,0 +1,37 @@
+# Publicar la versión 0.1.0
+
+Nombre: `react-native-fictional-map`. Autor: Gabriel Alarcon. Licencia: MIT.
+Repositorio: https://github.com/Galarcon128/react-native-fictional-map
+Tag previsto: `v0.1.0`, coincidente con la fuente de `FictionalMap.podspec`.
+
+## Comprobaciones previas
+
+1. Ejecutar `npm ci`, `npm run verify` y `node scripts/check-release.cjs`.
+2. Revisar los jobs JavaScript, Android e iOS del workflow `Verify` en GitHub Actions. Un job iOS correcto verifica compilación, no los gestos o la apariencia en dispositivo.
+3. Revisar `VALIDATION.md`. Probar iOS en Xcode antes de afirmar compatibilidad comprobada; si se publica sin esa validación, mantener explícita la condición experimental de iOS en README y changelog.
+4. Ejecutar `npm pack --dry-run` y `npm pack`. Instalar el tarball en una app limpia y comprobar autolinking y Codegen. La demo, dependencias instaladas, pruebas, APK y builds nativos quedan fuera del paquete npm.
+5. Confirmar que `0.1.0` no existe todavía en npm. La consulta previa del nombre devolvió 404; no equivale a reservarlo ni garantiza que siga disponible.
+6. Revisar licencia, autor, changelog y alcance de compatibilidad. El paquete declara únicamente React Native 0.89.x; no ampliar el rango sin probar otras versiones.
+
+## Publicación interactiva
+
+En la raíz del repositorio, usando la cuenta npm propietaria y 2FA:
+
+```bash
+npm login
+npm whoami
+npm publish --dry-run --access public
+```
+
+Después de revisar el contenido y superar las validaciones, crear el tag del commit elegido y publicar desde esa misma revisión:
+
+```bash
+git tag -a v0.1.0 -m "Release 0.1.0"
+git push origin v0.1.0
+npm publish --access public
+npm view react-native-fictional-map@0.1.0 version dist.tarball
+```
+
+No hay publicación automática. `prepublishOnly` verifica metadatos y ejecuta las comprobaciones JavaScript antes de `npm publish` desde la raíz. Publicar un tarball directamente no sustituye ese flujo de validación.
+
+Tras publicar, actualizar README/changelog con la fecha y el estado real y crear la release de GitHub para `v0.1.0`. No volver a publicar un nombre/versión ya utilizado.

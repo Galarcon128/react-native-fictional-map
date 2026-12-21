@@ -1,0 +1,43 @@
+buildscript {
+  repositories { google(); mavenCentral() }
+  dependencies { classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:${rootProject.ext.kotlinVersion}") }
+}
+apply plugin: 'com.android.library'
+apply plugin: 'org.jetbrains.kotlin.android'
+apply plugin: 'com.facebook.react'
+
+def findNodeModule(String name) {
+  def base = projectDir
+  while (base != null) {
+    def candidate = new File(base, "node_modules/${name}")
+    if (candidate.exists()) return candidate
+    base = base.parentFile
+  }
+  throw new GradleException("Cannot find ${name}. Install app dependencies first.")
+}
+
+react {
+  reactNativeDir = findNodeModule('react-native')
+  codegenDir = findNodeModule('@react-native/codegen')
+  jsRootDir = file('../src')
+  libraryName = 'FictionalMapSpec'
+  codegenJavaPackageName = 'com.fictionalmap'
+}
+android {
+  namespace 'com.fictionalmap'
+  compileOptions {
+    sourceCompatibility JavaVersion.VERSION_17
+    targetCompatibility JavaVersion.VERSION_17
+  }
+  compileSdk rootProject.ext.compileSdkVersion
+  defaultConfig {
+    minSdk rootProject.ext.minSdkVersion
+    targetSdk rootProject.ext.targetSdkVersion
+  }
+}
+repositories { google(); mavenCentral() }
+dependencies { implementation 'com.facebook.react:react-android' }
+
+kotlin {
+  compilerOptions { jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17 }
+}

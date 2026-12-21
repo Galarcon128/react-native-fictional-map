@@ -1,0 +1,60 @@
+name: Verify
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  javascript:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run verify
+      - run: npm pack --dry-run
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+      - run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'ndk;28.2.13676358'
+      - run: npm ci
+      - run: >-
+          ./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64
+          -PfictionalMapBuildToolsVersion=36.0.0
+          -PfictionalMapCompileSdkVersion=36
+          -PfictionalMapTargetSdkVersion=36 --max-workers=2
+        working-directory: example/android
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: ruby/setup-ruby@v1
+        with:
+          working-directory: example
+          ruby-version: '3.3'
+          bundler-cache: true
+      - run: npm ci
+      - run: bundle exec pod install
+        working-directory: example/ios
+      - run: >-
+          xcodebuild -workspace FictionalMapExample.xcworkspace
+          -scheme FictionalMapExample -configuration Debug
+          -sdk iphonesimulator -destination 'generic/platform=iOS Simulator'
+          CODE_SIGNING_ALLOWED=NO build
+        working-directory: example/ios
