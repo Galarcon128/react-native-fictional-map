@@ -13,7 +13,7 @@ type ViewportRequest = {worldKey: string; tileX: number; tileY: number};
 /** Native drawing and optional native panning, with bounded offline tile generation. */
 export const FictionalMap = memo(function FictionalMap({
   seed = 42, theme = 'light', density = 'medium', showLabels = true,
-  showRoute = false, feature = 'river', parkSize = 'small', interactive = false,
+  showRoute = false, feature = 'river', parkSize = 'small', highwayOrientation = 'vertical', interactive = false,
   autoPan, style, accessible = false, accessibilityLabel, children, ...viewProps
 }: FictionalMapProps) {
   const streaming = useRef(false);
@@ -27,15 +27,15 @@ export const FictionalMap = memo(function FictionalMap({
   const pan = normalizeAutoPan(autoPan);
   const normalizedSeed = normalizeSeed(seed);
   const epoch = useRef(0);
-  const world = useMemo(() => new MapWorld(normalizedSeed, density, {feature, parkSize},
-    `${normalizedSeed}:${density}:${feature}:${parkSize}:${worldMode}:${++epoch.current}`),
-  [normalizedSeed, density, feature, parkSize, worldMode]);
+  const world = useMemo(() => new MapWorld(normalizedSeed, density, {feature, parkSize, highwayOrientation},
+    `${normalizedSeed}:${density}:${feature}:${parkSize}:${highwayOrientation}:${worldMode}:${++epoch.current}`),
+  [normalizedSeed, density, feature, parkSize, highwayOrientation, worldMode]);
   const [viewport, setViewport] = useState<ViewportRequest>({worldKey: '', tileX: 0, tileY: 0});
   const tileX = viewport.worldKey === world.worldKey ? viewport.tileX : 0;
   const tileY = viewport.worldKey === world.worldKey ? viewport.tileY : 0;
   const sceneJSON = useMemo(() => JSON.stringify(worldMode ? world.packet(tileX, tileY) :
-    generateMap(normalizedSeed, density, {feature, parkSize})),
-  [worldMode, world, tileX, tileY, normalizedSeed, density, feature, parkSize]);
+    generateMap(normalizedSeed, density, {feature, parkSize, highwayOrientation})),
+  [worldMode, world, tileX, tileY, normalizedSeed, density, feature, parkSize, highwayOrientation]);
   const paletteJSON = useMemo(() => JSON.stringify(palettes[theme]), [theme]);
   const requestViewport = useCallback(({nativeEvent: next}: NativeSyntheticEvent<ViewportRequest>) => {
     if (next.worldKey !== world.worldKey || !Number.isInteger(next.tileX) || !Number.isInteger(next.tileY) ||

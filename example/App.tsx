@@ -4,7 +4,7 @@ import {
   StatusBar, StyleSheet, Switch, Text, useWindowDimensions, View,
 } from 'react-native';
 import {SafeAreaProvider, useSafeAreaInsets} from 'react-native-safe-area-context';
-import {FictionalMap, type Density, type MapTheme, type MapFeature, type ParkSize} from 'react-native-fictional-map';
+import {FictionalMap, type Density, type MapTheme, type MapFeature, type HighwayOrientation, type ParkSize} from 'react-native-fictional-map';
 
 type Option<T extends string> = {value: T; label: string};
 function Options<T extends string>({label, options, value, onChange}: {
@@ -34,6 +34,7 @@ function Demo() {
   const [theme, setTheme] = useState<MapTheme>('light');
   const [density, setDensity] = useState<Density>('medium');
   const [feature, setFeature] = useState<MapFeature>('river');
+  const [highwayOrientation, setHighwayOrientation] = useState<HighwayOrientation>('vertical');
   const [parkSize, setParkSize] = useState<ParkSize>('mixed');
   const [autoPan, setAutoPan] = useState(false);
   const [panSpeed, setPanSpeed] = useState(24);
@@ -68,7 +69,7 @@ function Demo() {
     <StatusBar hidden />
     <View style={StyleSheet.absoluteFill} accessibilityElementsHidden={drawerVisible}
       importantForAccessibility={drawerVisible ? 'no-hide-descendants' : 'auto'}>
-      <FictionalMap interactive seed={seed} theme={theme} density={density} feature={feature} parkSize={parkSize}
+      <FictionalMap interactive seed={seed} theme={theme} density={density} feature={feature} highwayOrientation={highwayOrientation} parkSize={parkSize}
         autoPan={autoPan ? {speed: reduceMotion || drawerVisible ? 0 : panSpeed,
           direction: panDirection === 'right' ? {x: 1, y: 0} : panDirection === 'down' ? {x: 0, y: 1} : {x: 1, y: 1}} : undefined}
         showLabels={showLabels} showRoute={showRoute} style={StyleSheet.absoluteFill} testID="main-map" />
@@ -113,6 +114,10 @@ function Demo() {
             <Options<MapFeature> label="Paisaje" value={feature} onChange={setFeature} options={[
               {value: 'river', label: 'Río'}, {value: 'highway', label: 'Autopista'}, {value: 'none', label: 'Ninguno'},
             ]} />
+            {feature === 'highway' && <Options<HighwayOrientation> label="Orientación de autopista"
+              value={highwayOrientation} onChange={setHighwayOrientation} options={[
+                {value: 'vertical', label: 'Vertical'}, {value: 'horizontal', label: 'Horizontal'},
+              ]} />}
             <Options<ParkSize> label="Zonas verdes" value={parkSize} onChange={setParkSize} options={[
               {value: 'small', label: 'Pequeñas'}, {value: 'large', label: 'Grandes'}, {value: 'mixed', label: 'Mixtas'},
             ]} />

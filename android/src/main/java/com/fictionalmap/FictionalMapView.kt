@@ -26,6 +26,7 @@ class FictionalMapView(context: Context) : View(context), LifecycleEventListener
     val water: Path, val buildings: Path, val parks: Path,
     val roads: Path, val major: Path, val bridges: Path, val route: Path,
     val highway: Path, val highwayLanes: Path, val highwayWidth: Float,
+    val rings: Path, val islands: Path, val trees: Path, val paths: Path,
     val labels: List<Label>, val startX: Float, val startY: Float,
     val endX: Float, val endY: Float, val hasRoute: Boolean
   )
@@ -145,11 +146,11 @@ class FictionalMapView(context: Context) : View(context), LifecycleEventListener
     }
   }
 
-  private fun polyline(points: JSONArray, offset: Float = 0f): Path = Path().apply {
+  private fun polyline(points: JSONArray, offset: Float = 0f, horizontal: Boolean = false): Path = Path().apply {
     for (i in 0 until points.length()) {
       val point = points.getJSONArray(i)
-      val x = point.getDouble(0).toFloat() + offset
-      val y = point.getDouble(1).toFloat()
+      val x = point.getDouble(0).toFloat() + if (horizontal) 0f else offset
+      val y = point.getDouble(1).toFloat() + if (horizontal) offset else 0f
       if (i == 0) moveTo(x, y) else lineTo(x, y)
     }
   }
@@ -176,23 +177,48 @@ class FictionalMapView(context: Context) : View(context), LifecycleEventListener
       val highwayPoints = json.getJSONArray("highway")
       val highwayWidth = json.getDouble("highwayWidth").toFloat()
       val highway = polyline(highwayPoints)
+      val horizontal = json.optString("highwayOrientation") == "horizontal"
       val highwayLanes = Path().apply {
-        addPath(polyline(highwayPoints, -highwayWidth / 4))
-        addPath(polyline(highwayPoints, highwayWidth / 4))
+        addPath(polyline(highwayPoints, -highwayWidth / 4, horizontal))
+        addPath(polyline(highwayPoints, highwayWidth / 4, horizontal))
       }
       val roads = Path(); val major = Path(); val bridges = Path()
+      val rings = Path(); val islands = Path()
+      val radii = HashMap<Int, Float>()
+      val roundabouts = json.optJSONArray("roundabouts") ?: JSONArray()
+      for (i in 0 until roundabouts.length()) {
+        val ring = roundabouts.getJSONObject(i)
+        val node = ring.getInt("node"); val radius = ring.getDouble("radius").toFloat()
+        radii[node] = radius
+        rings.addCircle(x(node), y(node), radius, Path.Direction.CW)
+        islands.addCircle(x(node), y(node), radius - 7, Path.Direction.CW)
+      }
+      val trees = Path()
+      val treeArray = json.optJSONArray("trees") ?: JSONArray()
+      for (i in 0 until treeArray.length()) {
+        val tree = treeArray.getJSONArray(i)
+        trees.addCircle(tree.getDouble(0).toFloat(), tree.getDouble(1).toFloat(), tree.getDouble(2).toFloat(), Path.Direction.CW)
+      }
+      val paths = Path()
+      val pathArray = json.optJSONArray("paths") ?: JSONArray()
+      for (i in 0 until pathArray.length()) paths.addPath(polyline(pathArray.getJSONArray(i)))
       val edges = json.getJSONArray("roads")
       for (i in 0 until edges.length()) {
         val edge = edges.getJSONObject(i)
         val a = edge.getInt("a"); val b = edge.getInt("b")
         val path = if (edge.getBoolean("major")) major else roads
-        path.moveTo(x(a), y(a)); path.lineTo(x(b), y(b))
+        val dx = x(b) - x(a); val dy = y(b) - y(a)
+        val length = kotlin.math.hypot(dx, dy)
+        val start = (radii[a] ?: 0f) / length; val end = (radii[b] ?: 0f) / length
+        path.moveTo(x(a) + dx * start, y(a) + dy * start)
+        path.lineTo(x(b) - dx * end, y(b) - dy * end)
         if (edge.getBoolean("bridge")) {
           bridges.moveTo(x(a), y(a)); bridges.lineTo(x(b), y(b))
         }
       }
       val ids = json.getJSONArray("route")
-      val route = Path().apply {
+      val routeLine = json.optJSONArray("routeLine")
+      val route = routeLine?.let { polyline(it) } ?: Path().apply {
         for (i in 0 until ids.length()) {
           val id = ids.getInt(i)
           if (i == 0) moveTo(x(id), y(id)) else lineTo(x(id), y(id))
@@ -206,7 +232,11 @@ class FictionalMapView(context: Context) : View(context), LifecycleEventListener
       val start = if (ids.length() > 0) ids.getInt(0) else 0
       val end = if (ids.length() > 0) ids.getInt(ids.length() - 1) else 0
       return Geometry(water, rectangles(json.getJSONArray("buildings")), rectangles(json.getJSONArray("parks")),
-        roads, major, bridges, route, highway, highwayLanes, highwayWidth, labels, x(start), y(start), x(end), y(end), ids.length() > 1)
+        roads, major, bridges, route, highway, highwayLanes, highwayWidth, rings, islands, trees, paths, labels,
+        routeLine?.optJSONArray(0)?.optDouble(0)?.toFloat() ?: x(start),
+        routeLine?.optJSONArray(0)?.optDouble(1)?.toFloat() ?: y(start),
+        routeLine?.optJSONArray(routeLine.length() - 1)?.optDouble(0)?.toFloat() ?: x(end),
+        routeLine?.optJSONArray(routeLine.length() - 1)?.optDouble(1)?.toFloat() ?: y(end), ids.length() > 1)
   }
 
   fun setScene(value: String?) {
@@ -338,6 +368,11 @@ class FictionalMapView(context: Context) : View(context), LifecycleEventListener
     stroke(canvas, g.roads, colors[4], 10f); stroke(canvas, g.major, colors[4], 18f)
     stroke(canvas, g.bridges, colors[4], 22f)
     stroke(canvas, g.roads, colors[5], 7f); stroke(canvas, g.major, colors[6], 13f)
+    stroke(canvas, g.rings, colors[4], 18f)
+    stroke(canvas, g.rings, colors[6], 13f)
+    fill(canvas, g.islands, colors[2])
+    stroke(canvas, g.paths, colors[5], 3f)
+    fill(canvas, g.trees, colors[7])
     if (showRoute && g.hasRoute) {
       stroke(canvas, g.route, Color.WHITE, 13f); stroke(canvas, g.route, colors[8], 8f)
       marker(canvas, g.startX, g.startY, 8f); marker(canvas, g.endX, g.endY, 12f)

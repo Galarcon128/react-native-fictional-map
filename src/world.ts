@@ -25,7 +25,7 @@ export class MapWorld {
     validateTileCoordinate(x); validateTileCoordinate(y);
     const key = `${x},${y}`;
     const tile = this.cache.get(key) ?? generateMap(this.seed, this.density, this.options, {x, y});
-    if (x !== 0 || y !== 0) tile.route = [];
+    if (x !== 0 || y !== 0) { tile.route = []; tile.routeLine = []; }
     this.cache.delete(key);
     this.cache.set(key, tile);
     if (this.cache.size > TILE_CACHE_LIMIT) this.cache.delete(this.cache.keys().next().value!);

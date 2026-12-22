@@ -2,7 +2,7 @@
 
 Mapas ficticios y decorativos para React Native, generados por semilla y dibujados con APIs nativas. Funcionan offline: sin descargar teselas, SDK de mapas, claves ni permisos de ubicación.
 
-**Publicada: 0.1.0. Próxima versión en preparación: 0.1.1 (`autoPan`).** Requiere React Native **0.89.1 / nueva arquitectura** y React **19.3**. Android está probado en dispositivo físico; iOS compila en GitHub Actions con Xcode, con pruebas de interacción en dispositivo todavía pendientes. Consulta [VALIDATION.md](./VALIDATION.md) para el estado de las comprobaciones. Disponible en [npm](https://www.npmjs.com/package/react-native-fictional-map).
+**Publicada: 0.1.0. Versión en preparación: 0.2.0.** Requiere React Native **0.89.1 / nueva arquitectura** y React **19.3**. Android está probado en dispositivo físico; iOS compila en GitHub Actions con Xcode, con pruebas de interacción en dispositivo todavía pendientes. Consulta [VALIDATION.md](./VALIDATION.md) para el estado de las comprobaciones. Disponible en [npm](https://www.npmjs.com/package/react-native-fictional-map).
 
 ## Instalación
 
@@ -43,6 +43,7 @@ export function DestinationCard() {
 | `theme` | `'light' \| 'dark' \| 'sand'` | `'light'` | Cambia colores sin regenerar la geometría. |
 | `density` | `'low' \| 'medium' \| 'high'` | `'medium'` | Ajusta el número de calles y manzanas. |
 | `feature` | `'river' \| 'highway' \| 'none'` | `'river'` | Río, autopista con pasos elevados o ciudad sin corredor central. |
+| `highwayOrientation` | `vertical` o `horizontal` | `vertical` | Orientación cuando `feature="highway"`. |
 | `parkSize` | `'small' \| 'large' \| 'mixed'` | `'small'` | Parques de una manzana, dos grandes parques de varias manzanas, o ambos. |
 | `autoPan` | `{speed: number, direction: {x: number, y: number}}` | Sin movimiento | Disponible desde 0.1.1: movimiento nativo continuo con generación de zonas. |
 | `interactive` | `boolean` | `false` | Arrastre XY nativo y generación de zonas vecinas al desplazarse. |
@@ -125,7 +126,7 @@ Android utiliza Kotlin y `Canvas`/`Path`. iOS utiliza Objective-C++ y UIKit/Core
 
 El arrastre se procesa en Kotlin o con un `UIPanGestureRecognizer` de iOS. Mover el dedo no actualiza el estado de React por fotograma: la cámara y el dibujo son nativos. JavaScript recibe solicitudes sólo cuando cambia la zona central. Cada instancia limita a 25 zonas sus cachés JavaScript y nativa. Al volver a una zona expulsada, se reconstruye a partir de su semilla y coordenadas.
 
-Las calles comparten sus ejes y jerarquía en los bordes. El río o autopista recorre una franja central continua en el eje Y; no se duplica al moverse hacia los lados. La ruta ilustrativa permanece en la zona inicial. Cambiar paleta o capas conserva la posición; cambiar semilla, densidad, paisaje, parques o modo interactivo vuelve al origen de la nueva ciudad.
+Las calles comparten sus ejes y jerarquía en los bordes. El río y la autopista vertical recorren una columna continua. Con `highwayOrientation="horizontal"`, la autopista recorre una fila continua. El generador incorpora avenidas diagonales, glorietas, árboles y senderos en parques grandes según la semilla y el espacio disponible. La ruta ilustrativa permanece en la zona inicial. Cambiar paleta o capas conserva la posición; cambiar semilla, densidad, paisaje, parques o modo interactivo vuelve al origen de la nueva ciudad.
 
 Mientras llega una ventana nueva, la cámara permanece dentro del área ya preparada para evitar bordes vacíos. La generación y el parseo ocurren de forma síncrona y aún necesitan mediciones en dispositivos de gama baja, especialmente en densidad alta. Evita cambiar la semilla en cada render o montar muchas instancias a la vez sin medir.
 

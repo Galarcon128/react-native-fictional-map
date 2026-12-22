@@ -36,7 +36,7 @@ for (const density of densities) test(`${density}: 100 cities keep connected roa
       const a = scene.nodes[road.a];
       const b = scene.nodes[road.b];
       assert.ok(a && b);
-      assert.ok(a[0] === b[0] || a[1] === b[1]);
+      if (a[0] !== b[0] && a[1] !== b[1]) assert.ok(road.major && !road.bridge);
       const key = edgeKey(road.a, road.b);
       assert.ok(!edges.has(key));
       edges.add(key);

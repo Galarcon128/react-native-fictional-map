@@ -2,8 +2,9 @@ import type {ViewProps} from 'react-native';
 
 export type Density = 'low' | 'medium' | 'high';
 export type MapFeature = 'river' | 'highway' | 'none';
+export type HighwayOrientation = 'vertical' | 'horizontal';
 export type ParkSize = 'small' | 'large' | 'mixed';
-export interface GenerateMapOptions {feature?: MapFeature; parkSize?: ParkSize}
+export interface GenerateMapOptions {feature?: MapFeature; parkSize?: ParkSize; highwayOrientation?: HighwayOrientation}
 export type MapTheme = 'light' | 'dark' | 'sand';
 export interface AutoPan {
   /** Screen points per second. Nonpositive or nonfinite values stop movement. */
@@ -20,6 +21,7 @@ export interface FictionalMapProps extends ViewProps {
   feature?: MapFeature;
   /** Small block parks, large parks spanning blocks, or both. Default: small. */
   parkSize?: ParkSize;
+  highwayOrientation?: HighwayOrientation;
   /** Enable native XY dragging and deterministic world streaming. Default: false. */
   interactive?: boolean;
   /** Native continuous movement. Touch pauses it; resumes 1 second after release. */
@@ -42,6 +44,11 @@ export interface MapScene {
   riverWidth: number;
   highway: Point[];
   highwayWidth: number;
+  highwayOrientation: HighwayOrientation;
+  roundabouts: {node: number; radius: number}[];
+  trees: [number, number, number][];
+  paths: Point[][];
+  routeLine: Point[];
   nodes: Point[];
   roads: Road[];
   buildings: MapRect[];

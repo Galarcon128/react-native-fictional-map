@@ -63,3 +63,17 @@ test('coordinate validation rejects malformed events and protects the prefetch b
   assert.throws(() => world.packet(-1_000_000, 0), RangeError);
   assert.equal(world.packet(999_999, -999_999).tiles.length, 9);
 });
+
+test('horizontal highways join across columns without repeating in other rows', () => {
+  for (const density of ['low', 'medium', 'high']) {
+    const world = new MapWorld(42, density, {feature: 'highway', highwayOrientation: 'horizontal', parkSize: 'mixed'}, 'horizontal');
+    for (const x of [-2, -1, 0, 1]) {
+      const a = world.getTile(x, 0), b = world.getTile(x + 1, 0);
+      assert.equal(a.highway.at(-1)[1], b.highway[0][1]);
+      assert.equal(a.highway.at(-1)[0], 1024);
+      assert.equal(b.highway[0][0], 0);
+      assert.equal(world.getTile(x, 1).highway.length, 0);
+      assert.ok(a.roads.some(r => r.bridge && a.nodes[r.a][0] === a.nodes[r.b][0]));
+    }
+  }
+});

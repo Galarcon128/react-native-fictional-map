@@ -30,6 +30,15 @@ static CGPoint Node(NSArray *nodes, NSInteger index) {
   return CGPointMake([p[0] doubleValue], [p[1] doubleValue]);
 }
 
+static UIBezierPath *Polyline(NSArray *points) {
+  UIBezierPath *path = [UIBezierPath bezierPath];
+  for (NSUInteger i = 0; i < points.count; i++) {
+    CGPoint point = Node(points, i);
+    if (i == 0) [path moveToPoint:point]; else [path addLineToPoint:point];
+  }
+  return path;
+}
+
 @interface FMGeometry : NSObject
 @property(nonatomic, strong) UIBezierPath *water;
 @property(nonatomic, strong) UIBezierPath *buildings;
@@ -41,6 +50,10 @@ static CGPoint Node(NSArray *nodes, NSInteger index) {
 @property(nonatomic, strong) UIBezierPath *highway;
 @property(nonatomic, strong) UIBezierPath *highwayLanes;
 @property(nonatomic) CGFloat highwayWidth;
+@property(nonatomic, strong) UIBezierPath *rings;
+@property(nonatomic, strong) UIBezierPath *islands;
+@property(nonatomic, strong) UIBezierPath *trees;
+@property(nonatomic, strong) UIBezierPath *paths;
 @property(nonatomic, copy) NSArray<NSDictionary *> *labels;
 @property(nonatomic) CGPoint start;
 @property(nonatomic) CGPoint end;
@@ -73,9 +86,12 @@ static CGPoint Node(NSArray *nodes, NSInteger index) {
     CGPoint p = Node(highway, i);
     if (i == 0) [self.highway moveToPoint:p]; else [self.highway addLineToPoint:p];
   }
+  BOOL horizontal = [json[@"highwayOrientation"] isEqual:@"horizontal"];
   for (NSInteger side = -1; side <= 1; side += 2) {
     for (NSUInteger i = 0; i < highway.count; i++) {
-      CGPoint p = Node(highway, i); p.x += side * self.highwayWidth / 4;
+      CGPoint p = Node(highway, i);
+      if (horizontal) p.y += side * self.highwayWidth / 4;
+      else p.x += side * self.highwayWidth / 4;
       if (i == 0) [self.highwayLanes moveToPoint:p]; else [self.highwayLanes addLineToPoint:p];
     }
   }
@@ -84,11 +100,31 @@ static CGPoint Node(NSArray *nodes, NSInteger index) {
   self.buildings = Rectangles(json[@"buildings"]); self.parks = Rectangles(json[@"parks"]);
   self.roads = [UIBezierPath bezierPath]; self.major = [UIBezierPath bezierPath];
   self.bridges = [UIBezierPath bezierPath];
+  self.rings = [UIBezierPath bezierPath]; self.islands = [UIBezierPath bezierPath];
+  NSMutableDictionary<NSNumber *, NSNumber *> *radii = [NSMutableDictionary new];
+  for (NSDictionary *ring in json[@"roundabouts"]) {
+    NSNumber *node = ring[@"node"];
+    CGFloat r = [ring[@"radius"] doubleValue];
+    radii[node] = @(r);
+    CGPoint point = Node(nodes, node.integerValue);
+    [self.rings appendPath:[UIBezierPath bezierPathWithOvalInRect:CGRectMake(point.x-r, point.y-r, 2*r, 2*r)]];
+    r -= 7;
+    [self.islands appendPath:[UIBezierPath bezierPathWithOvalInRect:CGRectMake(point.x-r, point.y-r, 2*r, 2*r)]];
+  }
+  self.trees = [UIBezierPath bezierPath]; self.paths = [UIBezierPath bezierPath];
+  for (NSArray *tree in json[@"trees"]) {
+    CGFloat x = [tree[0] doubleValue], y = [tree[1] doubleValue], r = [tree[2] doubleValue];
+    [self.trees appendPath:[UIBezierPath bezierPathWithOvalInRect:CGRectMake(x-r, y-r, 2*r, 2*r)]];
+  }
+  for (NSArray *path in json[@"paths"]) [self.paths appendPath:Polyline(path)];
   for (NSDictionary *road in json[@"roads"]) {
     CGPoint a = Node(nodes, [road[@"a"] integerValue]);
     CGPoint b = Node(nodes, [road[@"b"] integerValue]);
     UIBezierPath *path = [road[@"major"] boolValue] ? self.major : self.roads;
-    [path moveToPoint:a]; [path addLineToPoint:b];
+    double dx = b.x - a.x, dy = b.y - a.y, length = std::hypot(dx, dy);
+    double start = [radii[road[@"a"]] doubleValue] / length, end = [radii[road[@"b"]] doubleValue] / length;
+    [path moveToPoint:CGPointMake(a.x + dx * start, a.y + dy * start)];
+    [path addLineToPoint:CGPointMake(b.x - dx * end, b.y - dy * end)];
     if ([road[@"bridge"] boolValue]) { [self.bridges moveToPoint:a]; [self.bridges addLineToPoint:b]; }
   }
   NSArray *route = json[@"route"];
@@ -101,6 +137,11 @@ static CGPoint Node(NSArray *nodes, NSInteger index) {
   if (self.hasRoute) {
     self.start = Node(nodes, [route.firstObject integerValue]);
     self.end = Node(nodes, [route.lastObject integerValue]);
+  }
+  NSArray *routeLine = json[@"routeLine"];
+  if (routeLine.count > 1) {
+    self.route = Polyline(routeLine);
+    self.start = Node(routeLine, 0); self.end = Node(routeLine, routeLine.count - 1);
   }
   self.labels = json[@"labels"];
   return self;
@@ -348,6 +389,11 @@ static CGPoint Node(NSArray *nodes, NSInteger index) {
   [self stroke:g.bridges color:self.colors[@"roadCasing"] width:22];
   [self stroke:g.roads color:self.colors[@"road"] width:7];
   [self stroke:g.major color:self.colors[@"arterial"] width:13];
+  [self stroke:g.rings color:self.colors[@"roadCasing"] width:18];
+  [self stroke:g.rings color:self.colors[@"arterial"] width:13];
+  [self.colors[@"park"] setFill]; [g.islands fill];
+  [self stroke:g.paths color:self.colors[@"road"] width:3];
+  [self.colors[@"label"] setFill]; [g.trees fill];
   if (self.showRoute && g.hasRoute) {
     [self stroke:g.route color:UIColor.whiteColor width:13];
     [self stroke:g.route color:self.colors[@"route"] width:8];
