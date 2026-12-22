@@ -35,6 +35,9 @@ function Demo() {
   const [density, setDensity] = useState<Density>('medium');
   const [feature, setFeature] = useState<MapFeature>('river');
   const [parkSize, setParkSize] = useState<ParkSize>('mixed');
+  const [autoPan, setAutoPan] = useState(false);
+  const [panSpeed, setPanSpeed] = useState(24);
+  const [panDirection, setPanDirection] = useState('right');
   const [showRoute, setRoute] = useState(true);
   const [showLabels, setLabels] = useState(false);
   const [drawerVisible, setDrawerVisible] = useState(false);
@@ -66,6 +69,8 @@ function Demo() {
     <View style={StyleSheet.absoluteFill} accessibilityElementsHidden={drawerVisible}
       importantForAccessibility={drawerVisible ? 'no-hide-descendants' : 'auto'}>
       <FictionalMap interactive seed={seed} theme={theme} density={density} feature={feature} parkSize={parkSize}
+        autoPan={autoPan ? {speed: reduceMotion || drawerVisible ? 0 : panSpeed,
+          direction: panDirection === 'right' ? {x: 1, y: 0} : panDirection === 'down' ? {x: 0, y: 1} : {x: 1, y: 1}} : undefined}
         showLabels={showLabels} showRoute={showRoute} style={StyleSheet.absoluteFill} testID="main-map" />
       <Pressable accessibilityRole="button" accessibilityLabel="Abrir opciones del mapa"
         accessibilityState={{expanded: drawerVisible}} testID="open-drawer" onPress={openDrawer}
@@ -117,6 +122,11 @@ function Demo() {
             <Options<Density> label="Densidad" value={density} onChange={setDensity} options={[
               {value: 'low', label: 'Abierta'}, {value: 'medium', label: 'Urbana'}, {value: 'high', label: 'Compacta'},
             ]} />
+            <Toggle label="Movimiento automático" value={autoPan} onChange={setAutoPan} />
+            <Options label="Velocidad" value={String(panSpeed)} onChange={value => setPanSpeed(Number(value))}
+              options={[{value: '12', label: 'Lenta'}, {value: '24', label: 'Media'}, {value: '64', label: 'Rápida'}]} />
+            <Options label="Dirección" value={panDirection} onChange={setPanDirection}
+              options={[{value: 'right', label: 'Derecha'}, {value: 'down', label: 'Abajo'}, {value: 'diagonal', label: 'Diagonal'}]} />
             <View style={styles.layers}>
               <Text accessibilityRole="header" style={styles.groupLabel}>Capas</Text>
               <Toggle label="Ruta ilustrativa" value={showRoute} onChange={setRoute} />

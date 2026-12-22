@@ -11,6 +11,9 @@ export interface NativeProps extends ViewProps {
   sceneJSON: string;
   paletteJSON: string;
   interactive?: boolean;
+  autoPanSpeed?: CodegenTypes.Double;
+  autoPanX?: CodegenTypes.Double;
+  autoPanY?: CodegenTypes.Double;
   onViewportRequest?: CodegenTypes.DirectEventHandler<ViewportRequest>;
   showLabels?: boolean;
   showRoute?: boolean;

@@ -2,6 +2,7 @@
 #import <react/renderer/components/FictionalMapSpec/ComponentDescriptors.h>
 #import <react/renderer/components/FictionalMapSpec/Props.h>
 #import <react/renderer/components/FictionalMapSpec/EventEmitters.h>
+#import <QuartzCore/QuartzCore.h>
 #include <cmath>
 #include <algorithm>
 #import <react/renderer/components/FictionalMapSpec/RCTComponentViewHelpers.h>
@@ -114,7 +115,18 @@ static CGPoint Node(NSArray *nodes, NSInteger index) {
 @implementation FMMapTile
 @end
 
-@interface FMCanvasView : UIView
+@protocol FMFrameReceiving <NSObject>
+- (void)advanceFrame:(CADisplayLink *)link;
+@end
+@interface FMFrameTarget : NSObject
+@property(nonatomic, weak) id<FMFrameReceiving> target;
+- (void)tick:(CADisplayLink *)link;
+@end
+@implementation FMFrameTarget
+- (void)tick:(CADisplayLink *)link { [self.target advanceFrame:link]; }
+@end
+
+@interface FMCanvasView : UIView <FMFrameReceiving>
 @property(nonatomic, strong) FMGeometry *geometry;
 @property(nonatomic, copy) NSArray<FMMapTile *> *tiles;
 @property(nonatomic, strong) NSMutableDictionary<NSString *, FMGeometry *> *tileCache;
@@ -131,8 +143,18 @@ static CGPoint Node(NSArray *nodes, NSInteger index) {
 @property(nonatomic, strong) UIPanGestureRecognizer *pan;
 @property(nonatomic, copy) NSDictionary<NSString *, UIColor *> *colors;
 @property(nonatomic, copy) NSDictionary *labelAttributes;
+@property(nonatomic, strong) CADisplayLink *displayLink;
+@property(nonatomic) double autoPanSpeed;
+@property(nonatomic) double autoPanX;
+@property(nonatomic) double autoPanY;
+@property(nonatomic) CFTimeInterval lastFrame;
+@property(nonatomic) CFTimeInterval resumeAt;
+@property(nonatomic) BOOL touching;
+@property(nonatomic) BOOL appActive;
 @property(nonatomic) BOOL showLabels;
 @property(nonatomic) BOOL showRoute;
+- (void)updateAnimation;
+- (void)moveCamera:(CGPoint)delta;
 - (void)setSceneJSON:(NSString *)value;
 - (void)setPaletteJSON:(NSString *)value;
 - (void)setMapInteractive:(BOOL)enabled;
@@ -141,6 +163,11 @@ static CGPoint Node(NSArray *nodes, NSInteger index) {
 @implementation FMCanvasView
 - (instancetype)initWithFrame:(CGRect)frame {
   if (self = [super initWithFrame:frame]) {
+    self.appActive = UIApplication.sharedApplication.applicationState == UIApplicationStateActive;
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(appPaused:)
+      name:UIApplicationWillResignActiveNotification object:nil];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(appResumed:)
+      name:UIApplicationDidBecomeActiveNotification object:nil];
     self.opaque = YES;
     self.userInteractionEnabled = NO;
     self.isAccessibilityElement = NO;
@@ -158,6 +185,48 @@ static CGPoint Node(NSArray *nodes, NSInteger index) {
   }
   return self;
 }
+- (void)dealloc {
+  [_displayLink invalidate];
+  [[NSNotificationCenter defaultCenter] removeObserver:self];
+}
+- (void)appPaused:(NSNotification *)note { self.appActive = NO; [self updateAnimation]; }
+- (void)appResumed:(NSNotification *)note { self.appActive = YES; [self updateAnimation]; }
+- (void)setHidden:(BOOL)hidden { [super setHidden:hidden]; [self updateAnimation]; }
+- (void)didMoveToWindow { [super didMoveToWindow]; [self updateAnimation]; }
+- (void)updateAnimation {
+  BOOL running = self.window && !self.hidden && self.appActive && self.worldMode && self.autoPanSpeed > 0 &&
+    (self.autoPanX != 0 || self.autoPanY != 0);
+  if (running && !self.displayLink) {
+    FMFrameTarget *target = [FMFrameTarget new]; target.target = self;
+    self.displayLink = [CADisplayLink displayLinkWithTarget:target selector:@selector(tick:)];
+    [self.displayLink addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
+  } else if (!running) {
+    [self.displayLink invalidate]; self.displayLink = nil; self.lastFrame = 0;
+  }
+}
+- (void)setAutoPanSpeed:(double)value { _autoPanSpeed = std::isfinite(value) ? MAX(0, value) : 0; [self updateAnimation]; }
+- (void)setAutoPanX:(double)value { _autoPanX = std::isfinite(value) ? value : 0; [self updateAnimation]; }
+- (void)setAutoPanY:(double)value { _autoPanY = std::isfinite(value) ? value : 0; [self updateAnimation]; }
+- (void)advanceFrame:(CADisplayLink *)link {
+  if (self.lastFrame && !self.touching && CACurrentMediaTime() >= self.resumeAt) {
+    double dt = std::clamp(link.timestamp - self.lastFrame, 0.0, 0.05);
+    [self moveCamera:CGPointMake(-self.autoPanX * self.autoPanSpeed * dt, -self.autoPanY * self.autoPanSpeed * dt)];
+  }
+  self.lastFrame = link.timestamp;
+}
+- (void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
+  self.touching = YES; [super touchesBegan:touches withEvent:event];
+}
+- (void)finishTouch { self.touching = NO; self.resumeAt = CACurrentMediaTime() + 1; }
+- (void)touchesEnded:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
+  if (event.allTouches.count <= touches.count) [self finishTouch];
+  [super touchesEnded:touches withEvent:event];
+}
+- (void)touchesCancelled:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
+  // Recognition cancels UIView touches; keep paused until the pan ends.
+  if (self.pan.state != UIGestureRecognizerStateBegan && self.pan.state != UIGestureRecognizerStateChanged) [self finishTouch];
+  [super touchesCancelled:touches withEvent:event];
+}
 - (void)setPaletteJSON:(NSString *)value {
   NSDictionary *json = [NSJSONSerialization JSONObjectWithData:[value dataUsingEncoding:NSUTF8StringEncoding]
                                                        options:0 error:nil];
@@ -174,6 +243,7 @@ static CGPoint Node(NSArray *nodes, NSInteger index) {
 }
 
 - (void)setMapInteractive:(BOOL)enabled {
+  if (!enabled) [self finishTouch];
   self.userInteractionEnabled = enabled;
   self.pan.enabled = enabled;
 }
@@ -182,7 +252,7 @@ static CGPoint Node(NSArray *nodes, NSInteger index) {
     self.geometry = nil; self.tiles = @[]; self.worldMode = NO; self.worldKey = @"";
     [self.tileCache removeAllObjects]; [self.tileOrder removeAllObjects];
     [self.pan setTranslation:CGPointZero inView:self];
-    [self setNeedsDisplay]; return;
+    [self updateAnimation]; [self setNeedsDisplay]; return;
   }
   NSDictionary *json = [NSJSONSerialization JSONObjectWithData:[value dataUsingEncoding:NSUTF8StringEncoding] options:0 error:nil];
   if (![json isKindOfClass:NSDictionary.class]) return;
@@ -221,16 +291,23 @@ static CGPoint Node(NSArray *nodes, NSInteger index) {
     self.geometry = g; self.tiles = @[]; self.worldMode = NO; self.worldKey = @"";
     [self.tileCache removeAllObjects]; [self.tileOrder removeAllObjects];
   }
+  [self updateAnimation];
   [self setNeedsDisplay];
 }
 - (CGFloat)mapScale { return MAX(self.bounds.size.width / 1024, self.bounds.size.height / 1024); }
 - (void)handlePan:(UIPanGestureRecognizer *)recognizer {
-  if (!self.worldMode || !self.tiles.count) return;
-  CGFloat scale = [self mapScale]; if (scale <= 0) return;
+  if (recognizer.state == UIGestureRecognizerStateBegan) self.touching = YES;
+  if (recognizer.state == UIGestureRecognizerStateEnded || recognizer.state == UIGestureRecognizerStateCancelled ||
+      recognizer.state == UIGestureRecognizerStateFailed) [self finishTouch];
   if (recognizer.state != UIGestureRecognizerStateBegan && recognizer.state != UIGestureRecognizerStateChanged &&
       recognizer.state != UIGestureRecognizerStateEnded) return;
   CGPoint delta = [recognizer translationInView:self];
   [recognizer setTranslation:CGPointZero inView:self];
+  [self moveCamera:delta];
+}
+- (void)moveCamera:(CGPoint)delta {
+  if (!self.worldMode || !self.tiles.count) return;
+  CGFloat scale = [self mapScale]; if (scale <= 0) return;
   double halfW = self.bounds.size.width / (2 * scale), halfH = self.bounds.size.height / (2 * scale);
   double limit = 999999 * 1024.0;
   self.cameraX = std::clamp(std::clamp(self.cameraX - delta.x / scale,
@@ -341,6 +418,9 @@ static CGPoint Node(NSArray *nodes, NSInteger index) {
     [_canvas setPaletteJSON:[NSString stringWithUTF8String:newMap.paletteJSON.c_str()]];
   }
   [_canvas setMapInteractive:newMap.interactive];
+  _canvas.autoPanSpeed = newMap.autoPanSpeed;
+  _canvas.autoPanX = newMap.autoPanX;
+  _canvas.autoPanY = newMap.autoPanY;
   _canvas.showLabels = newMap.showLabels;
   _canvas.showRoute = newMap.showRoute;
   [_canvas setNeedsDisplay];
@@ -348,6 +428,7 @@ static CGPoint Node(NSArray *nodes, NSInteger index) {
 }
 - (void)prepareForRecycle {
   [super prepareForRecycle];
+  _canvas.autoPanSpeed = 0;
   [_canvas setSceneJSON:nil];
   // Fabric can reuse this view for identical props. Force scene/palette to be applied again.
   static const auto defaultProps = std::make_shared<const RNFictionalMapProps>();

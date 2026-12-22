@@ -23,6 +23,13 @@ class FictionalMapManager : SimpleViewManager<FictionalMapView>(),
   @ReactProp(name = "interactive", defaultBoolean = false)
   override fun setInteractive(view: FictionalMapView, value: Boolean) { view.interactive = value }
 
+  @ReactProp(name = "autoPanSpeed")
+  override fun setAutoPanSpeed(view: FictionalMapView, value: Double) { view.autoPanSpeed = value }
+  @ReactProp(name = "autoPanX")
+  override fun setAutoPanX(view: FictionalMapView, value: Double) { view.autoPanX = value }
+  @ReactProp(name = "autoPanY")
+  override fun setAutoPanY(view: FictionalMapView, value: Double) { view.autoPanY = value }
+
   override fun getExportedCustomDirectEventTypeConstants(): MutableMap<String, Any> =
     mutableMapOf("topViewportRequest" to mutableMapOf("registrationName" to "onViewportRequest"))
 

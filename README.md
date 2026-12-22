@@ -2,7 +2,7 @@
 
 Mapas ficticios y decorativos para React Native, generados por semilla y dibujados con APIs nativas. Funcionan offline: sin descargar teselas, SDK de mapas, claves ni permisos de ubicación.
 
-**Versión inicial: 0.1.0.** Requiere React Native **0.89.1 / nueva arquitectura** y React **19.3**. Android está probado en dispositivo físico; iOS compila en GitHub Actions con Xcode, con pruebas de interacción en dispositivo todavía pendientes. Consulta [VALIDATION.md](./VALIDATION.md) para el estado de las comprobaciones. Disponible en [npm](https://www.npmjs.com/package/react-native-fictional-map).
+**Publicada: 0.1.0. Próxima versión en preparación: 0.1.1 (`autoPan`).** Requiere React Native **0.89.1 / nueva arquitectura** y React **19.3**. Android está probado en dispositivo físico; iOS compila en GitHub Actions con Xcode, con pruebas de interacción en dispositivo todavía pendientes. Consulta [VALIDATION.md](./VALIDATION.md) para el estado de las comprobaciones. Disponible en [npm](https://www.npmjs.com/package/react-native-fictional-map).
 
 ## Instalación
 
@@ -35,7 +35,7 @@ export function DestinationCard() {
 }
 ```
 
-**Define alto y ancho** mediante `style` o el layout del padre. En modo estático se usa un mundo cuadrado normalizado de 1024 unidades, centrado y recortado para cubrir la vista. Con `interactive`, esa región inicial se amplía mediante zonas procedurales contiguas de 1024 unidades. Cambiar el tamaño no genera otra ciudad; en proporciones muy anchas o altas pueden quedar fuera del recorte el río, las etiquetas o los extremos de la ruta.
+**Define alto y ancho** mediante `style` o el layout del padre. En modo estático se usa un mundo cuadrado normalizado de 1024 unidades, centrado y recortado para cubrir la vista. Con `interactive` o `autoPan`, esa región inicial se amplía mediante zonas procedurales contiguas de 1024 unidades. Cambiar el tamaño no genera otra ciudad; en proporciones muy anchas o altas pueden quedar fuera del recorte el río, las etiquetas o los extremos de la ruta.
 
 | Prop | Tipo | Predeterminado | Comportamiento |
 | --- | --- | --- | --- |
@@ -44,11 +44,28 @@ export function DestinationCard() {
 | `density` | `'low' \| 'medium' \| 'high'` | `'medium'` | Ajusta el número de calles y manzanas. |
 | `feature` | `'river' \| 'highway' \| 'none'` | `'river'` | Río, autopista con pasos elevados o ciudad sin corredor central. |
 | `parkSize` | `'small' \| 'large' \| 'mixed'` | `'small'` | Parques de una manzana, dos grandes parques de varias manzanas, o ambos. |
+| `autoPan` | `{speed: number, direction: {x: number, y: number}}` | Sin movimiento | Disponible desde 0.1.1: movimiento nativo continuo con generación de zonas. |
 | `interactive` | `boolean` | `false` | Arrastre XY nativo y generación de zonas vecinas al desplazarse. |
 | `showLabels` | `boolean` | `true` | Muestra nombres ficticios de parques. |
 | `showRoute` | `boolean` | `false` | Muestra una ruta ilustrativa que sigue calles y puentes. |
 | `style` | `ViewStyle` | — | Dimensiones, bordes, opacidad, etc. |
 | `children` | `ReactNode` | — | Overlays de React Native encima del mapa. |
+
+### Movimiento automático (0.1.1, en preparación)
+
+```tsx
+<FictionalMap
+  style={{flex: 1}}
+  interactive
+  autoPan={{speed: 24, direction: {x: 1, y: 0}}}
+/>
+```
+
+`speed` se expresa en puntos de pantalla por segundo (dp en Android, puntos en iOS). La dirección se normaliza: `x` positivo avanza la cámara a la derecha y `y` positivo hacia abajo; el paisaje se desplaza en sentido contrario. Las diagonales conservan la misma velocidad total. Velocidad cero/negativa, valores no finitos o un vector cero detienen el movimiento.
+
+Funciona con `interactive={false}` para fondos decorativos. Con `interactive`, tocar pausa el movimiento, permite arrastrar y reanuda un segundo después de soltar. Cambiar velocidad/dirección o retirar `autoPan` conserva la posición; cambiar semilla, densidad o paisaje reinicia la cámara. Una vez activado el mundo continuo, permanece disponible hasta desmontar el componente. No se incluye `cameraOffset`.
+
+La animación se ejecuta en nativo mediante Choreographer/CADisplayLink, se pausa en segundo plano y se libera al desmontar. No acumula desplazamiento durante pausas ni espera de fotogramas largos; si JavaScript tarda en generar nuevas zonas, la cámara espera dentro de la geometría disponible. Los cambios de zona solicitan generación a JavaScript, sin actualizaciones React por fotograma. Para respetar “reducir movimiento”, la app puede pasar `speed: 0`; la demo lo hace automáticamente.
 
 Acepta las demás props de `View`. Con `interactive={false}` el dibujo no captura toques; puedes usar `Pressable` como padre. Con `interactive` el mapa captura el arrastre y puede competir con un ScrollView padre. Los controles en `children` permanecen por encima del mapa y reciben sus propios toques. Por defecto el mapa se excluye de accesibilidad; usa `accessible` y una `accessibilityLabel` apropiada si aporta información a la interfaz.
 

@@ -5,6 +5,12 @@ export type MapFeature = 'river' | 'highway' | 'none';
 export type ParkSize = 'small' | 'large' | 'mixed';
 export interface GenerateMapOptions {feature?: MapFeature; parkSize?: ParkSize}
 export type MapTheme = 'light' | 'dark' | 'sand';
+export interface AutoPan {
+  /** Screen points per second. Nonpositive or nonfinite values stop movement. */
+  speed: number;
+  /** Camera direction; positive x is right, positive y is down. Normalized internally. */
+  direction: {x: number; y: number};
+}
 export interface FictionalMapProps extends ViewProps {
   /** Identical seed and generation options produce identical geometry. Default: 42. */
   seed?: number;
@@ -16,6 +22,8 @@ export interface FictionalMapProps extends ViewProps {
   parkSize?: ParkSize;
   /** Enable native XY dragging and deterministic world streaming. Default: false. */
   interactive?: boolean;
+  /** Native continuous movement. Touch pauses it; resumes 1 second after release. */
+  autoPan?: AutoPan;
   showLabels?: boolean;
   /** A decorative route that follows the generated street network. */
   showRoute?: boolean;

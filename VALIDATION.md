@@ -96,3 +96,10 @@ Base: React Native 0.89.1, React 19.3.0, Node 24.13.1, TypeScript 5.9.3. Se han 
 - Compilación y ejecución del tarball dentro de una app nativa independiente en ambas plataformas (la instalación npm y Codegen ya se comprobaron).
 - Mediciones de incremento APK/IPA, memoria y tiempo de generación/dibujo en dispositivos de gama baja.
 - Modo avión en builds Release y revisión visual nativa de semillas variadas.
+
+## 0.1.1 — autoPan en preparación
+
+- `npm run verify`: TypeScript de biblioteca/demo y 21 pruebas aprobadas, incluidas velocidad, dirección, diagonales y entradas inválidas de autoPan.
+- Movimiento con Choreographer en Android y CADisplayLink en iOS; limpieza al desmontar/reciclar y pausa por ciclo de vida nativo.
+- La prop es optativa y no cambia el comportamiento estático predeterminado. Una vez activado el streaming se conserva hasta desmontar para evitar reiniciar la cámara al retirar autoPan.
+- Publicación npm 0.1.1 pendiente. La verificación anterior de iOS para 0.1.0 no acredita la compilación del código nuevo.

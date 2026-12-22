@@ -1,6 +1,6 @@
 {
   "name": "react-native-fictional-map",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Seeded, offline decorative maps drawn with native Android Canvas and iOS Core Graphics.",
   "main": "lib/index.js",
   "types": "lib/index.d.ts",

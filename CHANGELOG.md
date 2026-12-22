@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1 — en preparación
+
+- Prop `autoPan={{speed, direction}}`: movimiento nativo continuo en Android/iOS, generación de nuevas zonas y posición conservada al detenerlo.
+- Pausa al tocar con reanudación tras un segundo; pausa al pasar a segundo plano.
+- Controles de movimiento, velocidad y dirección en la demo.
+
 ## 0.1.0 — 2026-12-21
 
 Primera versión pública de `react-native-fictional-map`, bajo licencia MIT.

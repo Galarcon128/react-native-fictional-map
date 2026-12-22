@@ -10,6 +10,6 @@ Pod::Spec.new do |s|
   s.platforms = { :ios => min_ios_version_supported }
   s.source = { :git => package['repository']['url'].sub(/^git\+/, ''), :tag => "v#{s.version}" }
   s.source_files = 'ios/**/*.{h,m,mm}'
-  s.frameworks = 'UIKit', 'CoreGraphics'
+  s.frameworks = 'UIKit', 'CoreGraphics', 'QuartzCore'
   install_modules_dependencies(s)
 end

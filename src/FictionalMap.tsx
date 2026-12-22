@@ -1,9 +1,10 @@
-import React, {memo, useCallback, useMemo, useRef, useState} from 'react';
-import {Platform, StyleSheet, View} from 'react-native';
+import React, {memo, useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {AppState, Platform, StyleSheet, View} from 'react-native';
 import type {NativeSyntheticEvent} from 'react-native';
 import NativeMap from './specs/FictionalMapNativeComponent';
 import {generateMap, MAX_TILE_INDEX, normalizeSeed} from './generator';
 import {MapWorld} from './world';
+import {normalizeAutoPan} from './autoPan';
 import {palettes} from './themes';
 import type {FictionalMapProps} from './types';
 
@@ -13,19 +14,28 @@ type ViewportRequest = {worldKey: string; tileX: number; tileY: number};
 export const FictionalMap = memo(function FictionalMap({
   seed = 42, theme = 'light', density = 'medium', showLabels = true,
   showRoute = false, feature = 'river', parkSize = 'small', interactive = false,
-  style, accessible = false, accessibilityLabel, children, ...viewProps
+  autoPan, style, accessible = false, accessibilityLabel, children, ...viewProps
 }: FictionalMapProps) {
+  const streaming = useRef(false);
+  streaming.current ||= interactive || autoPan !== undefined;
+  const worldMode = streaming.current;
+  const [appActive, setAppActive] = useState(AppState.currentState === 'active');
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', state => setAppActive(state === 'active'));
+    return () => subscription.remove();
+  }, []);
+  const pan = normalizeAutoPan(autoPan);
   const normalizedSeed = normalizeSeed(seed);
   const epoch = useRef(0);
   const world = useMemo(() => new MapWorld(normalizedSeed, density, {feature, parkSize},
-    `${normalizedSeed}:${density}:${feature}:${parkSize}:${interactive}:${++epoch.current}`),
-  [normalizedSeed, density, feature, parkSize, interactive]);
+    `${normalizedSeed}:${density}:${feature}:${parkSize}:${worldMode}:${++epoch.current}`),
+  [normalizedSeed, density, feature, parkSize, worldMode]);
   const [viewport, setViewport] = useState<ViewportRequest>({worldKey: '', tileX: 0, tileY: 0});
   const tileX = viewport.worldKey === world.worldKey ? viewport.tileX : 0;
   const tileY = viewport.worldKey === world.worldKey ? viewport.tileY : 0;
-  const sceneJSON = useMemo(() => JSON.stringify(interactive ? world.packet(tileX, tileY) :
+  const sceneJSON = useMemo(() => JSON.stringify(worldMode ? world.packet(tileX, tileY) :
     generateMap(normalizedSeed, density, {feature, parkSize})),
-  [interactive, world, tileX, tileY, normalizedSeed, density, feature, parkSize]);
+  [worldMode, world, tileX, tileY, normalizedSeed, density, feature, parkSize]);
   const paletteJSON = useMemo(() => JSON.stringify(palettes[theme]), [theme]);
   const requestViewport = useCallback(({nativeEvent: next}: NativeSyntheticEvent<ViewportRequest>) => {
     if (next.worldKey !== world.worldKey || !Number.isInteger(next.tileX) || !Number.isInteger(next.tileY) ||
@@ -41,7 +51,9 @@ export const FictionalMap = memo(function FictionalMap({
       accessibilityLabel={accessibilityLabel ?? (accessible ? 'Mapa ficticio decorativo' : undefined)}>
       <NativeMap style={StyleSheet.absoluteFill} sceneJSON={sceneJSON} paletteJSON={paletteJSON}
         showLabels={showLabels} showRoute={showRoute} interactive={interactive}
-        onViewportRequest={interactive ? requestViewport : undefined}
+        autoPanSpeed={appActive ? pan.speed : 0} autoPanX={pan.x}
+        autoPanY={pan.y}
+        onViewportRequest={worldMode ? requestViewport : undefined}
         pointerEvents={interactive ? 'auto' : 'none'} accessible={false} />
       {children}
     </View>

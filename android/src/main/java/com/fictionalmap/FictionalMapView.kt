@@ -6,8 +6,12 @@ import android.graphics.DashPathEffect
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
+import android.view.Choreographer
+import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
+import com.facebook.react.bridge.LifecycleEventListener
+import com.facebook.react.common.LifecycleState
 import com.facebook.react.bridge.ReactContext
 import com.facebook.react.uimanager.UIManagerHelper
 import org.json.JSONArray
@@ -15,8 +19,8 @@ import org.json.JSONObject
 import kotlin.math.max
 import kotlin.math.floor
 
-/** Geometry is parsed once on a prop change. No timers, bitmaps, or network. */
-class FictionalMapView(context: Context) : View(context) {
+/** Cached geometry, native frame callbacks, no bitmaps or network. */
+class FictionalMapView(context: Context) : View(context), LifecycleEventListener {
   private data class Label(val x: Float, val y: Float, val text: String)
   private data class Geometry(
     val water: Path, val buildings: Path, val parks: Path,
@@ -41,6 +45,67 @@ class FictionalMapView(context: Context) : View(context) {
   private var lastTouchX = 0f
   private var lastTouchY = 0f
   private var dragged = false
+  private var lastFrame = 0L
+  private var resumeAt = 0L
+  private var frameScheduled = false
+  private var hostActive = false
+  var autoPanSpeed = 0.0
+    set(value) { field = if (value.isFinite()) value.coerceAtLeast(0.0) else 0.0; updateAnimation() }
+  var autoPanX = 0.0
+    set(value) { field = if (value.isFinite()) value else 0.0; updateAnimation() }
+  var autoPanY = 0.0
+    set(value) { field = if (value.isFinite()) value else 0.0; updateAnimation() }
+  private val frameCallback = Choreographer.FrameCallback { time ->
+    frameScheduled = false
+    if (lastFrame != 0L && pointerId == -1 && SystemClock.uptimeMillis() >= resumeAt) {
+      val dt = ((time - lastFrame) / 1e9).coerceIn(0.0, 0.05)
+      val distance = autoPanSpeed * resources.displayMetrics.density * dt
+      moveCamera((-autoPanX * distance).toFloat(), (-autoPanY * distance).toFloat())
+    }
+    lastFrame = time
+    updateAnimation()
+  }
+  private fun updateAnimation() {
+    val running = isAttachedToWindow && isShown && hostActive && windowVisibility == VISIBLE && hasWindowFocus() &&
+      worldMode && autoPanSpeed > 0 && (autoPanX != 0.0 || autoPanY != 0.0)
+    if (running && !frameScheduled) {
+      frameScheduled = true
+      Choreographer.getInstance().postFrameCallback(frameCallback)
+    } else if (!running) {
+      Choreographer.getInstance().removeFrameCallback(frameCallback)
+      frameScheduled = false; lastFrame = 0L
+    }
+  }
+  override fun onHostResume() { hostActive = true; updateAnimation() }
+  override fun onHostPause() { hostActive = false; updateAnimation() }
+  override fun onHostDestroy() { hostActive = false; updateAnimation() }
+  override fun onAttachedToWindow() {
+    super.onAttachedToWindow()
+    (context as? ReactContext)?.let {
+      hostActive = it.lifecycleState == LifecycleState.RESUMED
+      it.addLifecycleEventListener(this)
+    }
+    updateAnimation()
+  }
+  override fun onDetachedFromWindow() {
+    (context as? ReactContext)?.removeLifecycleEventListener(this)
+    hostActive = false
+    Choreographer.getInstance().removeFrameCallback(frameCallback)
+    frameScheduled = false; lastFrame = 0L
+    super.onDetachedFromWindow()
+  }
+  override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+    super.onWindowFocusChanged(hasWindowFocus); updateAnimation()
+  }
+  override fun onVisibilityChanged(changedView: View, visibility: Int) {
+    super.onVisibilityChanged(changedView, visibility)
+    if (isAttachedToWindow) updateAnimation()
+  }
+  override fun onWindowVisibilityChanged(visibility: Int) {
+    super.onWindowVisibilityChanged(visibility)
+    // View's constructor can invoke this before Kotlin fields initialize.
+    if (isAttachedToWindow) updateAnimation()
+  }
   var interactive = false
     set(value) {
       field = value
@@ -147,7 +212,7 @@ class FictionalMapView(context: Context) : View(context) {
   fun setScene(value: String?) {
     if (value == null || value.length > 2_000_000) {
       geometry = null; visibleTiles = emptyList(); tileCache.clear(); worldMode = false; worldKey = ""
-      invalidate(); return
+      updateAnimation(); invalidate(); return
     }
     try {
       val json = JSONObject(value)
@@ -182,6 +247,7 @@ class FictionalMapView(context: Context) : View(context) {
         visibleTiles = emptyList(); tileCache.clear()
       }
     } catch (_: Exception) { /* Keep the last valid window if a packet is rejected. */ }
+    updateAnimation()
     invalidate()
   }
 
@@ -235,7 +301,8 @@ class FictionalMapView(context: Context) : View(context) {
           val index = event.findPointerIndex(pointerId)
           if (index >= 0) moveCamera(event.getX(index) - lastTouchX, event.getY(index) - lastTouchY)
         }
-        pointerId = -1; parent?.requestDisallowInterceptTouchEvent(false)
+        pointerId = -1; resumeAt = SystemClock.uptimeMillis() + 1000
+        parent?.requestDisallowInterceptTouchEvent(false)
         if (event.actionMasked == MotionEvent.ACTION_UP && !dragged) performClick()
       }
     }
