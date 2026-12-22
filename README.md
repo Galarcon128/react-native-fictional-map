@@ -2,7 +2,7 @@
 
 Mapas ficticios y decorativos para React Native, generados por semilla y dibujados con APIs nativas. Funcionan offline: sin descargar teselas, SDK de mapas, claves ni permisos de ubicación.
 
-**Versión 0.1.0 en preparación.** Requiere React Native **0.89.1 / nueva arquitectura** y React **19.3**. Android está probado en dispositivo físico; iOS compila en GitHub Actions con Xcode, con pruebas de interacción en dispositivo todavía pendientes. Consulta [VALIDATION.md](./VALIDATION.md) para el estado de las comprobaciones. La publicación en npm aún está pendiente.
+**Versión inicial: 0.1.0.** Requiere React Native **0.89.1 / nueva arquitectura** y React **19.3**. Android está probado en dispositivo físico; iOS compila en GitHub Actions con Xcode, con pruebas de interacción en dispositivo todavía pendientes. Consulta [VALIDATION.md](./VALIDATION.md) para el estado de las comprobaciones. La publicación en npm aún está pendiente.
 
 ## Instalación
 

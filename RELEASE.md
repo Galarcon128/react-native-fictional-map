@@ -2,7 +2,7 @@
 
 Nombre: `react-native-fictional-map`. Autor: Gabriel Alarcon. Licencia: MIT.
 Repositorio: https://github.com/Galarcon128/react-native-fictional-map
-Tag previsto: `v0.1.0`, coincidente con la fuente de `FictionalMap.podspec`.
+Tag preparado: `v0.1.0`, coincidente con la fuente de `FictionalMap.podspec`.
 
 ## Comprobaciones previas
 
@@ -23,11 +23,13 @@ npm whoami
 npm publish --dry-run --access public
 ```
 
-Después de revisar el contenido y superar las validaciones, crear el tag del commit elegido y publicar desde esa misma revisión:
+El tag `v0.1.0` ya identifica la revisión preparada. Después de revisar el contenido, publicar esa misma revisión (con el directorio de trabajo limpio):
 
 ```bash
-git tag -a v0.1.0 -m "Release 0.1.0"
-git push origin v0.1.0
+git fetch origin --tags
+git switch --detach v0.1.0
+npm ci
+npm run verify
 npm publish --access public
 npm view react-native-fictional-map@0.1.0 version dist.tarball
 ```

@@ -71,6 +71,14 @@ Base: React Native 0.89.1, React 19.3.0, Node 24.13.1, TypeScript 5.9.3. Se han 
 - La preparación inicial de Android CI falló al intentar instalar el paquete obsoleto `tools`; la configuración se corrigió para instalar `platform-tools` y el SDK/NDK probados.
 - npm no tiene una sesión iniciada en esta máquina. La versión 0.1.0 todavía no se ha publicado.
 
+## CI de la revisión preparada para 0.1.0
+
+- Run final correcto: https://github.com/Galarcon128/react-native-fictional-map/actions/runs/50958842310
+- Código verificado en el commit `40bd21306fab2d397bd753d31829cf8b1cedc4b4`: jobs JavaScript, Android Release x86_64 e iOS/Xcode completados correctamente.
+- Esta actualización posterior sólo registra documentación; no cambia código, dependencias ni configuración de compilación.
+- Tag de la revisión preparada: `v0.1.0`. Paquete npm todavía pendiente de autenticación y publicación.
+- La compilación iOS está verificada en CI. Las pruebas visuales y de interacción iOS en dispositivo continúan pendientes, como se indica en README y changelog.
+
 ## Pendiente
 
 - Ejecución y revisión interactiva iOS en dispositivo/simulador. La compilación ya se validó con Xcode a través de GitHub Actions; el entorno local sigue siendo Linux.
@@ -78,5 +86,4 @@ Base: React Native 0.89.1, React 19.3.0, Node 24.13.1, TypeScript 5.9.3. Se han 
 - Compilación y ejecución del tarball dentro de una app nativa independiente en ambas plataformas (la instalación npm y Codegen ya se comprobaron).
 - Mediciones de incremento APK/IPA, memoria y tiempo de generación/dibujo en dispositivos de gama baja.
 - Modo avión en builds Release y revisión visual nativa de semillas variadas.
-- Completar el workflow Android en GitHub Actions tras corregir la instalación del paquete SDK obsoleto `tools`. JavaScript e iOS ya pasaron.
 - Autenticación de la cuenta npm publicadora y publicación. Nombre, repositorio, autor, licencia y metadatos ya están preparados.

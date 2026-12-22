@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 — en preparación
+## 0.1.0
 
 Primera versión pública de `react-native-fictional-map`, bajo licencia MIT.
 
