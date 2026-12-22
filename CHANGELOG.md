@@ -1,11 +1,9 @@
 # Changelog
 
-## 0.2.0 — en preparación
+## 0.2.0 — 2026-12-22
 
 - Glorietas conectadas a las calles, avenidas diagonales, árboles y senderos en parques grandes.
 - Autopistas horizontales continuas con la prop `highwayOrientation` y selector en el drawer de la demo.
-
-## 0.1.1 — en preparación
 
 - Prop `autoPan={{speed, direction}}`: movimiento nativo continuo en Android/iOS, generación de nuevas zonas y posición conservada al detenerlo.
 - Pausa al tocar con reanudación tras un segundo; pausa al pasar a segundo plano.

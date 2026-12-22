@@ -109,3 +109,9 @@ Base: React Native 0.89.1, React 19.3.0, Node 24.13.1, TypeScript 5.9.3. Se han 
 - `npm pack --dry-run`: 56 archivos y aproximadamente 43,8 kB; no añade dependencias de ejecución.
 - CI de la rama: https://github.com/Galarcon128/react-native-fictional-map/actions/runs/51116885943. JavaScript aprobado; Android/iOS todavía en ejecución/cola al registrar esta comprobación.
 - Publicación npm 0.1.1 pendiente. La verificación anterior de iOS para 0.1.0 no acredita la compilación del código nuevo.
+
+## 0.2.0
+
+- 22 pruebas aprobadas, incluida la continuidad de la autopista horizontal entre zonas.
+- Android Release arm64-v8a compilado y probado en un Samsung SM-F766B. Se verificaron la ruta sobre una glorieta, la autopista horizontal y el desplazamiento con autoPan.
+- La interacción en un dispositivo iOS sigue pendiente. Consulta [GitHub Actions](https://github.com/Galarcon128/react-native-fictional-map/actions/runs/51119132269) para el estado de la compilación.

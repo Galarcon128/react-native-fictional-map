@@ -2,14 +2,14 @@
 
 Mapas ficticios y decorativos para React Native, generados por semilla y dibujados con APIs nativas. Funcionan offline: sin descargar teselas, SDK de mapas, claves ni permisos de ubicación.
 
-**Publicada: 0.1.0. Versión en preparación: 0.2.0.** Requiere React Native **0.89.1 / nueva arquitectura** y React **19.3**. Android está probado en dispositivo físico; iOS compila en GitHub Actions con Xcode, con pruebas de interacción en dispositivo todavía pendientes. Consulta [VALIDATION.md](./VALIDATION.md) para el estado de las comprobaciones. Disponible en [npm](https://www.npmjs.com/package/react-native-fictional-map).
+**Versión 0.2.0.** Requiere React Native **0.89.1 / nueva arquitectura** y React **19.3**. Android está probado en dispositivo físico; La compilación de 0.2.0 para iOS se verifica en GitHub Actions. La interacción en un dispositivo iOS sigue pendiente. Consulta [VALIDATION.md](./VALIDATION.md) para el estado de las comprobaciones. Disponible en [npm](https://www.npmjs.com/package/react-native-fictional-map).
 
 ## Instalación
 
-Instala la versión 0.1.0:
+Instala la versión 0.2.0:
 
 ```bash
-npm install react-native-fictional-map@0.1.0
+npm install react-native-fictional-map@0.2.0
 ```
 
 Para ejecutar la demo o contribuir, clona [el repositorio](https://github.com/Galarcon128/react-native-fictional-map) y utiliza la app `example/`, enlazada al paquete local mediante npm workspaces.
@@ -45,14 +45,14 @@ export function DestinationCard() {
 | `feature` | `'river' \| 'highway' \| 'none'` | `'river'` | Río, autopista con pasos elevados o ciudad sin corredor central. |
 | `highwayOrientation` | `vertical` o `horizontal` | `vertical` | Orientación cuando `feature="highway"`. |
 | `parkSize` | `'small' \| 'large' \| 'mixed'` | `'small'` | Parques de una manzana, dos grandes parques de varias manzanas, o ambos. |
-| `autoPan` | `{speed: number, direction: {x: number, y: number}}` | Sin movimiento | Disponible desde 0.1.1: movimiento nativo continuo con generación de zonas. |
+| `autoPan` | `{speed: number, direction: {x: number, y: number}}` | Sin movimiento | Movimiento nativo continuo con generación de zonas. |
 | `interactive` | `boolean` | `false` | Arrastre XY nativo y generación de zonas vecinas al desplazarse. |
 | `showLabels` | `boolean` | `true` | Muestra nombres ficticios de parques. |
 | `showRoute` | `boolean` | `false` | Muestra una ruta ilustrativa que sigue calles y puentes. |
 | `style` | `ViewStyle` | — | Dimensiones, bordes, opacidad, etc. |
 | `children` | `ReactNode` | — | Overlays de React Native encima del mapa. |
 
-### Movimiento automático (0.1.1, en preparación)
+### Movimiento automático
 
 ```tsx
 <FictionalMap
@@ -138,7 +138,7 @@ El tamaño del tarball npm **no equivale** al aumento del APK/IPA. Hay que medir
 
 ## Desarrollo y publicación
 
-- `npm run verify`: tipos de librería y demo, 19 pruebas, que incluyen las configuraciones de ciudad, continuidad entre zonas, coordenadas negativas, regeneración y caché acotada, además de compilación TypeScript.
+- `npm run verify`: tipos de librería y demo, 22 pruebas, que incluyen las configuraciones de ciudad, continuidad entre zonas, coordenadas negativas, regeneración y caché acotada, además de compilación TypeScript.
 - `npm run preview`: genera nueve SVGs de diagnóstico de paletas y paisajes en `preview/` desde el mismo generador. Son vistas de geometría, no capturas nativas.
 - `npm pack --dry-run`: revisa el contenido del paquete. La demo, las pruebas y los builds nativos quedan fuera.
 - [RELEASE.md](./RELEASE.md): metadatos y validación necesarios antes de publicar.
