@@ -2,17 +2,17 @@
 
 Mapas ficticios y decorativos para React Native, generados por semilla y dibujados con APIs nativas. Funcionan offline: sin descargar teselas, SDK de mapas, claves ni permisos de ubicación.
 
-**Versión inicial: 0.1.0.** Requiere React Native **0.89.1 / nueva arquitectura** y React **19.3**. Android está probado en dispositivo físico; iOS compila en GitHub Actions con Xcode, con pruebas de interacción en dispositivo todavía pendientes. Consulta [VALIDATION.md](./VALIDATION.md) para el estado de las comprobaciones. La publicación en npm aún está pendiente.
+**Versión inicial: 0.1.0.** Requiere React Native **0.89.1 / nueva arquitectura** y React **19.3**. Android está probado en dispositivo físico; iOS compila en GitHub Actions con Xcode, con pruebas de interacción en dispositivo todavía pendientes. Consulta [VALIDATION.md](./VALIDATION.md) para el estado de las comprobaciones. Disponible en [npm](https://www.npmjs.com/package/react-native-fictional-map).
 
 ## Instalación
 
-Tras publicarse la versión 0.1.0:
+Instala la versión 0.1.0:
 
 ```bash
 npm install react-native-fictional-map@0.1.0
 ```
 
-Para probar antes de la publicación, clona [el repositorio](https://github.com/Galarcon128/react-native-fictional-map) y utiliza la app `example/`, enlazada al paquete local mediante npm workspaces.
+Para ejecutar la demo o contribuir, clona [el repositorio](https://github.com/Galarcon128/react-native-fictional-map) y utiliza la app `example/`, enlazada al paquete local mediante npm workspaces.
 
 En iOS hay que instalar Pods y recompilar. El componente requiere una compilación nativa; Expo Go no incluye su código. Con Expo requiere un development build y validar la versión de React Native compatible. Web y la arquitectura antigua no están soportados.
 

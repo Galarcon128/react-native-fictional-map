@@ -1,4 +1,8 @@
-# Publicar la versión 0.1.0
+# Release 0.1.0
+
+**Publicada en npm:** https://www.npmjs.com/package/react-native-fictional-map/v/0.1.0
+
+La versión 0.1.0 ya existe y no debe volver a publicarse. El flujo siguiente queda como referencia; para otra release hay que actualizar versión y tag.
 
 Nombre: `react-native-fictional-map`. Autor: Gabriel Alarcon. Licencia: MIT.
 Repositorio: https://github.com/Galarcon128/react-native-fictional-map

@@ -79,6 +79,16 @@ Base: React Native 0.89.1, React 19.3.0, Node 24.13.1, TypeScript 5.9.3. Se han 
 - Tag de la revisión preparada: `v0.1.0`. Paquete npm todavía pendiente de autenticación y publicación.
 - La compilación iOS está verificada en CI. Las pruebas visuales y de interacción iOS en dispositivo continúan pendientes, como se indica en README y changelog.
 
+## Publicación npm 0.1.0
+
+- Publicación interactiva autorizada por la cuenta npm `galarcon`, con confirmación adicional en Chrome.
+- `npm publish --access public` completado: `+ react-native-fictional-map@0.1.0`.
+- Disponibilidad verificada mediante el registro público: https://www.npmjs.com/package/react-native-fictional-map/v/0.1.0
+- Tarball: https://registry.npmjs.org/react-native-fictional-map/-/react-native-fictional-map-0.1.0.tgz
+- Versión, licencia MIT, repositorio y distribución comprobados con `npm view` tras el procesamiento del registro.
+- Fuente publicada identificada por el tag `v0.1.0`. Los estados anteriores de autenticación/publicación pendientes describen la preparación histórica.
+- Las comprobaciones pendientes de dispositivo iOS y rendimiento se mantienen; la publicación no las convierte en verificadas.
+
 ## Pendiente
 
 - Ejecución y revisión interactiva iOS en dispositivo/simulador. La compilación ya se validó con Xcode a través de GitHub Actions; el entorno local sigue siendo Linux.
@@ -86,4 +96,3 @@ Base: React Native 0.89.1, React 19.3.0, Node 24.13.1, TypeScript 5.9.3. Se han 
 - Compilación y ejecución del tarball dentro de una app nativa independiente en ambas plataformas (la instalación npm y Codegen ya se comprobaron).
 - Mediciones de incremento APK/IPA, memoria y tiempo de generación/dibujo en dispositivos de gama baja.
 - Modo avión en builds Release y revisión visual nativa de semillas variadas.
-- Autenticación de la cuenta npm publicadora y publicación. Nombre, repositorio, autor, licencia y metadatos ya están preparados.
