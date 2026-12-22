@@ -102,4 +102,10 @@ Base: React Native 0.89.1, React 19.3.0, Node 24.13.1, TypeScript 5.9.3. Se han 
 - `npm run verify`: TypeScript de biblioteca/demo y 21 pruebas aprobadas, incluidas velocidad, dirección, diagonales y entradas inválidas de autoPan.
 - Movimiento con Choreographer en Android y CADisplayLink en iOS; limpieza al desmontar/reciclar y pausa por ciclo de vida nativo.
 - La prop es optativa y no cambia el comportamiento estático predeterminado. Una vez activado el streaming se conserva hasta desmontar para evitar reiniciar la cámara al retirar autoPan.
+- Android Release arm64-v8a compilado con SDK 36, NDK 28.2 y JDK 17; demo instalada en Samsung SM-F766B.
+- Prueba física con autoPan a 64 puntos/s: avance continuo y zonas nuevas; dos capturas separadas 1,2 segundos durante pulsación idénticas; capturas diferentes después de soltar y reanudar. Sin errores AndroidRuntime/ReactNativeJS en esa sesión.
+- Prueba de segundo plano: al regresar la cámara continúa sin acumular los tres segundos de pausa.
+- Codegen iOS ejecutado correctamente; `autoPanSpeed`, `autoPanX` y `autoPanY` generados como doubles con valor inicial cero.
+- `npm pack --dry-run`: 56 archivos y aproximadamente 43,8 kB; no añade dependencias de ejecución.
+- CI de la rama: https://github.com/Galarcon128/react-native-fictional-map/actions/runs/51116885943. JavaScript aprobado; Android/iOS todavía en ejecución/cola al registrar esta comprobación.
 - Publicación npm 0.1.1 pendiente. La verificación anterior de iOS para 0.1.0 no acredita la compilación del código nuevo.
