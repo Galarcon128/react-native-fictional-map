@@ -61,12 +61,22 @@ Base: React Native 0.89.1, React 19.3.0, Node 24.13.1, TypeScript 5.9.3. Se han 
 - Capturas locales: `preview/device-world-{before,east-8,east-12,xy,return,negative,final,drawer}.png`.
 - Los gestos, caché y renderizador iOS se implementaron, pero no se compilaron ni ejecutaron en Xcode en este entorno. Queda pendiente medir tirones al generar nuevas zonas en dispositivos de gama baja y revisar gestos anidados/accesibilidad.
 
+## Preparación pública de 0.1.0
+
+- Repositorio público creado y código subido: https://github.com/Galarcon128/react-native-fictional-map
+- Autor: Gabriel Alarcon, enlazado al perfil público de GitHub sin publicar correos personales. Licencia MIT confirmada. Metadatos npm y podspec completos; el podspec espera el tag `v0.1.0`.
+- `npm run verify`: 19 pruebas correctas. `npm publish --dry-run --access public` correcto, sin publicar en el registro. Paquete inspeccionado; incluye fuentes, tipos, nativos y changelog y excluye demo, dependencias y builds.
+- Primer workflow remoto: JavaScript y Xcode/iOS completados correctamente. Run: https://github.com/Galarcon128/react-native-fictional-map/actions/runs/50912900239
+- Xcode compiló el workspace `FictionalMapExample` para simulador con Codegen/Pods. Esto reemplaza el estado anterior de compilación iOS no verificada, pero no constituye una prueba visual o de interacción en iOS.
+- La preparación inicial de Android CI falló al intentar instalar el paquete obsoleto `tools`; la configuración se corrigió para instalar `platform-tools` y el SDK/NDK probados.
+- npm no tiene una sesión iniciada en esta máquina. La versión 0.1.0 todavía no se ha publicado.
+
 ## Pendiente
 
-- Compilación y ejecución iOS: este entorno Linux no dispone de Xcode, CocoaPods ni simulador iOS.
+- Ejecución y revisión interactiva iOS en dispositivo/simulador. La compilación ya se validó con Xcode a través de GitHub Actions; el entorno local sigue siendo Linux.
 - Reciclado de vistas, revisión exhaustiva de tipografía, clipping y accesibilidad en dispositivos. La compilación C++/JNI y el renderizado real de Fabric ya se comprobaron en Android.
 - Compilación y ejecución del tarball dentro de una app nativa independiente en ambas plataformas (la instalación npm y Codegen ya se comprobaron).
 - Mediciones de incremento APK/IPA, memoria y tiempo de generación/dibujo en dispositivos de gama baja.
 - Modo avión en builds Release y revisión visual nativa de semillas variadas.
-- Ejecución de los workflows de CI incluidos.
-- Nombre npm, repositorio, metadatos, cuenta publicadora y publicación.
+- Completar el workflow Android en GitHub Actions tras corregir la instalación del paquete SDK obsoleto `tools`. JavaScript e iOS ya pasaron.
+- Autenticación de la cuenta npm publicadora y publicación. Nombre, repositorio, autor, licencia y metadatos ya están preparados.

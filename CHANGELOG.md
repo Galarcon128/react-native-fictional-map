@@ -13,4 +13,4 @@ Primera versión pública de `react-native-fictional-map`, bajo licencia MIT.
 - Continuidad de calles y corredores entre zonas y regeneración determinista al regresar.
 - Demo React Native con mapa a pantalla completa y drawer izquierdo.
 
-Compatibilidad inicial: React Native 0.89.1, React 19.3 y nueva arquitectura. Android se verificó en un Samsung físico; la compilación y ejecución iOS requieren validación adicional con Xcode. No incluye coordenadas geográficas, GPS ni navegación real.
+Compatibilidad inicial: React Native 0.89.1, React 19.3 y nueva arquitectura. Android se verificó en un Samsung físico; iOS compila con Xcode en GitHub Actions y quedan pendientes las pruebas de interacción en dispositivo. No incluye coordenadas geográficas, GPS ni navegación real.
