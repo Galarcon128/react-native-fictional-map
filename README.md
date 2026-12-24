@@ -2,14 +2,14 @@
 
 Mapas ficticios y decorativos para React Native, generados por semilla y dibujados con APIs nativas. Funcionan offline: sin descargar teselas, SDK de mapas, claves ni permisos de ubicación.
 
-**Versión 0.2.0.** Requiere React Native **0.89.1 / nueva arquitectura** y React **19.3**. Android está probado en dispositivo físico; La compilación de 0.2.0 para iOS se verifica en GitHub Actions. La interacción en un dispositivo iOS sigue pendiente. Consulta [VALIDATION.md](./VALIDATION.md) para el estado de las comprobaciones. Disponible en [npm](https://www.npmjs.com/package/react-native-fictional-map).
+**Versión 0.2.1.** Requiere React Native **0.89.1 / nueva arquitectura** y React **19.3**. Android está probado en dispositivo físico. La compilación de 0.2.1 para iOS se verifica en GitHub Actions. La interacción en un dispositivo iOS sigue pendiente. Consulta [VALIDATION.md](./VALIDATION.md) para el estado de las comprobaciones. Disponible en [npm](https://www.npmjs.com/package/react-native-fictional-map).
 
 ## Instalación
 
-Instala la versión 0.2.0:
+Instala la versión 0.2.1:
 
 ```bash
-npm install react-native-fictional-map@0.2.0
+npm install react-native-fictional-map@0.2.1
 ```
 
 Para ejecutar la demo o contribuir, clona [el repositorio](https://github.com/Galarcon128/react-native-fictional-map) y utiliza la app `example/`, enlazada al paquete local mediante npm workspaces.

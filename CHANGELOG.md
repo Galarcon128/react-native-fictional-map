@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 — 2026-12-24
+
+- Android: usa Kotlin integrado en AGP 9, incluso si la aplicación conserva el plugin anterior para otros módulos.
+
 ## 0.2.0 — 2026-12-22
 
 - Glorietas conectadas a las calles, avenidas diagonales, árboles y senderos en parques grandes.
